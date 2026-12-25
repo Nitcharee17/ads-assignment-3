@@ -68,6 +68,19 @@ class DynamicArray:
             raise IndexError("invalid index")
         return self._A[k]
 
+    def _resize(self, c: int) -> None:
+        B = self._make_array(c)
+        for k in range(self._n):
+            B[k] = self._A[k]
+        self._A = B
+        self._capacity = c
+
+    def append(self, obj: Any) -> None:
+        if self._n == self._capacity:
+            self._resize(2 * self._capacity)
+        self._A[self._n] = obj
+        self._n += 1
+
     def insert(self, k: int, value: Any) -> None:
         if k < 0:
             k += self._n
