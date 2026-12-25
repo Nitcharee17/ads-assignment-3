@@ -62,55 +62,39 @@ class DynamicArray:
     # --- Commit 3 (Core) + Commit 4 (Negative Indexing) ---
 
     def __getitem__(self, k: int) -> Any:
+        if k < 0:
+            k += self._n
         if not 0 <= k < self._n:
             raise IndexError("invalid index")
         return self._A[k]
 
-    def append(self, obj: Any) -> None:
+    def insert(self, k: int, value: Any) -> None:
+        if k < 0:
+            k += self._n
+        if not 0 <= k <= self._n:
+            raise IndexError("invalid index")
         if self._n == self._capacity:
             self._resize(2 * self._capacity)
-        self._A[self._n] = obj
+        for j in range(self._n, k, -1):
+            self._A[j] = self._A[j - 1]
+        self._A[k] = value
         self._n += 1
 
-    def _resize(self, c: int) -> None:
-        B = self._make_array(c)
-        for k in range(self._n):
-            B[k] = self._A[k]
-        self._A = B
-        self._capacity = c
-    # --- Commit 4 (Problem 2: insert & pop with shrinking) ---
-
-    def insert(self, k: int, value: Any) -> None:
-        """Insert `value` at index `k`, shifting subsequent elements right.
-
-        Requirements:
-          - Valid indices are `0 <= k <= self._n` (inserting at `self._n` appends).
-            Raise `IndexError('invalid index')` if `k < 0` or `k > self._n`.
-          - If `self._n == self._capacity`, double capacity first.
-          - Shift elements `self._A[k .. self._n - 1]` one slot to the right,
-            place `value` at `self._A[k]`, and increment `self._n`.
-
-        Target Time Complexity: O(n - k + 1)*
-        """
-        # TODO (Commit 4)
-        pass
-
-    def pop(self) -> Any:
-        """Remove and return the last element, shrinking capacity when sparse.
-
-        Requirements:
-          - If the array is empty (`self._n == 0`), raise `IndexError('pop from empty DynamicArray')`.
-          - Retrieve `value = self._A[self._n - 1]`.
-          - Help garbage collection: set `self._A[self._n - 1] = None`.
-          - Decrement `self._n`.
-          - Hysteresis shrink rule: if `0 < self._n < self._capacity // 4`
-            and `self._capacity > 1`, shrink via `self._resize(self._capacity // 2)`.
-          - Return `value`.
-
-        Target Time Complexity: O(1)* amortized
-        """
-        # TODO (Commit 4)
-        pass
+    def pop(self, k: int = -1) -> Any:
+        if self._n == 0:
+            raise IndexError("pop from empty array")
+        if k < 0:
+            k += self._n
+        if not 0 <= k < self._n:
+            raise IndexError("invalid index")
+        value = self._A[k]
+        for j in range(k, self._n - 1):
+            self._A[j] = self._A[j + 1]
+        self._A[self._n - 1] = None
+        self._n -= 1
+        if self._capacity > 1 and self._n < self._capacity // 4:
+            self._resize(max(1, self._capacity // 2))
+        return value
 
 
 # ==============================================================================
