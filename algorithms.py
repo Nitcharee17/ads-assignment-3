@@ -82,8 +82,16 @@ class DynamicArray:
         self._n += 1
 
     def insert(self, k: int, value: Any) -> None:
-      if not 0 <= k <= self._n:
-        raise IndexError("invalid index")
+        if k < 0:
+            k += self._n
+        if not 0 <= k <= self._n:
+            raise IndexError("invalid index")
+        if self._n == self._capacity:
+            self._resize(2 * self._capacity)
+        for j in range(self._n, k, -1):
+            self._A[j] = self._A[j - 1]
+        self._A[k] = value
+        self._n += 1
 
     def pop(self, k: int = -1) -> Any:
         if self._n == 0:
