@@ -11,10 +11,10 @@
 ## Part 1: Observed Values (from `python benchmark.py`) - 1 Point
 
 - `geo_total_copies` = 511
-- `arith_total_copies` = 910
-- `insertion_best_comps` = 59
-- `insertion_worst_shifts` = 1770
-- `insert_k_shifts` = 47
+- `arith_total_copies` = 1050
+- `insertion_best_comps` = 69
+- `insertion_worst_shifts` = 2415
+- `insert_k_shifts` = 58
 
 ---
 
@@ -28,7 +28,7 @@ Using your personalized `n_geo`, `c`, `m`, `n_sort`, and `k_shift` printed by `p
 4. **`predict_insert_k_shifts_2n`**: Exact elements shifted right when calling `insert(k_shift, val)` on a list of length `2 * n_sort` *(Hint: $N - k$)*
 
 <!-- Do NOT rename the keys on the left of '='; replace TODO with exact integers -->
-- `predict_geo_copies_2n` = 1024
+- `predict_geo_copies_2n` = 1023
 - `predict_arith_copies_2n` = 280
-- `predict_insertion_worst_shifts_2n` = 120
+- `predict_insertion_worst_shifts_2n` = 7140
 - `predict_insert_k_shifts_2n` = 120
