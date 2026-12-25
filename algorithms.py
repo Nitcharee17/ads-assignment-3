@@ -25,7 +25,9 @@ def make_grid(rows: int, cols: int, fill: Any = 0) -> list[list[Any]]:
     Target Time Complexity: O(rows * cols)
     """
     # TODO (Commit 3): Build rows independent inner lists
-    pass
+    if rows == 0:
+        return []
+    return [[fill for _ in range(cols)] for _ in range(rows)]
 
 
 class DynamicArray:
@@ -60,40 +62,22 @@ class DynamicArray:
     # --- Commit 3 (Core) + Commit 4 (Negative Indexing) ---
 
     def __getitem__(self, k: int) -> Any:
-        """Return element at index k.
-
-        Commit 3:
-          - Check `0 <= k < self._n`; otherwise raise `IndexError('invalid index')`.
-          - Return `self._A[k]`.
-
-        Commit 4:
-          - Also support negative indices `-self._n <= k < 0` by translating
-            `k += self._n` before checking bounds (e.g., `arr[-1]` is the last item).
-        """
-        # TODO (Commit 3, then extend in Commit 4 for negative indices)
-        pass
+        if not 0 <= k < self._n:
+            raise IndexError("invalid index")
+        return self._A[k]
 
     def append(self, obj: Any) -> None:
-        """Add object to end of the array in O(1)* amortized time.
-
-        Requirements:
-          - If `self._n == self._capacity`, double capacity via `self._resize(2 * self._capacity)`.
-          - Store `obj` at `self._A[self._n]` and increment `self._n`.
-        """
-        # TODO (Commit 3)
-        pass
+        if self._n == self._capacity:
+            self._resize(2 * self._capacity)
+        self._A[self._n] = obj
+        self._n += 1
 
     def _resize(self, c: int) -> None:
-        """Resize internal array to capacity c (nonpublic utility).
-
-        Requirements:
-          - Allocate `B = self._make_array(c)`.
-          - Copy all `self._n` existing elements from `self._A` into `B`.
-          - Set `self._A = B` and `self._capacity = c`.
-        """
-        # TODO (Commit 3)
-        pass
-
+        B = self._make_array(c)
+        for k in range(self._n):
+            B[k] = self._A[k]
+        self._A = B
+        self._capacity = c
     # --- Commit 4 (Problem 2: insert & pop with shrinking) ---
 
     def insert(self, k: int, value: Any) -> None:
