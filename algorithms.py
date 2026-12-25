@@ -25,8 +25,10 @@ def make_grid(rows: int, cols: int, fill: Any = 0) -> list[list[Any]]:
     Target Time Complexity: O(rows * cols)
     """
     # TODO (Commit 3): Build rows independent inner lists
-    if rows == 0:
+    if rows <= 0:
         return []
+    if cols <= 0:
+        return [[] for _ in range(rows)]
     return [[fill for _ in range(cols)] for _ in range(rows)]
 
 
@@ -65,49 +67,44 @@ class DynamicArray:
         if k < 0:
             k += self._n
         if not 0 <= k < self._n:
-            raise IndexError("invalid index")
+            raise IndexError("index out of range")
         return self._A[k]
 
-    def _resize(self, c: int) -> None:
-        B = self._make_array(c)
+    def append(self, obj: Any) -> None:
+      if self._n == self._capacity:
+          self._resize(2 * self._capacity if self._capacity > 0 else 1)
+      self._A[self._n] = obj
+      self._n += 1
+
+    def _resize(self, new_cap: int) -> None:
+        B = self._make_array(new_cap)
         for k in range(self._n):
             B[k] = self._A[k]
         self._A = B
-        self._capacity = c
+        self._capacity = new_cap
 
-    def append(self, obj: Any) -> None:
-        if self._n == self._capacity:
-            self._resize(2 * self._capacity)
-        self._A[self._n] = obj
-        self._n += 1
+   # --- Commit 4 (Problem 2: insert & pop with shrinking) ---
 
     def insert(self, k: int, value: Any) -> None:
-        if k < 0:
-            k += self._n
-        if not 0 <= k <= self._n:
-            raise IndexError("invalid index")
-        if self._n == self._capacity:
-            self._resize(2 * self._capacity)
-        for j in range(self._n, k, -1):
-            self._A[j] = self._A[j - 1]
-        self._A[k] = value
-        self._n += 1
+      if not 0 <= k <= self._n:
+          raise IndexError("invalid index")
+      if self._n == self._capacity:
+          self._resize(2 * self._capacity if self._capacity > 0 else 1)
+      for j in range(self._n, k, -1):
+          self._A[j] = self._A[j - 1]
+      self._A[k] = value
+      self._n += 1
 
-    def pop(self, k: int = -1) -> Any:
-        if self._n == 0:
-            raise IndexError("pop from empty array")
-        if k < 0:
-            k += self._n
-        if not 0 <= k < self._n:
-            raise IndexError("invalid index")
-        value = self._A[k]
-        for j in range(k, self._n - 1):
-            self._A[j] = self._A[j + 1]
-        self._A[self._n - 1] = None
-        self._n -= 1
-        if self._capacity > 1 and self._n < self._capacity // 4:
-            self._resize(max(1, self._capacity // 2))
-        return value
+    def pop(self) -> Any:
+      if self._n == 0:
+          raise IndexError("pop from empty array")
+      value = self._A[self._n - 1]
+      self._A[self._n - 1] = None
+      self._n -= 1
+      if 0 < self._n < self._capacity // 4:
+          new_cap = max(1, self._capacity // 2)
+          self._resize(new_cap)
+      return value
 
 
 # ==============================================================================
@@ -116,11 +113,31 @@ class DynamicArray:
 
 
 def sort_records_insertion(records: list[tuple[Any, ...]], key_index: int = 0) -> None:
+    """Sort `records` IN-PLACE in nondecreasing order of `record[key_index]`
+    using STABLE Insertion Sort.
+
+    Requirements:
+      - Mutate `records` in-place (return None).
+      - Must be STABLE: if two records have equal `record[key_index]`, their
+        original relative order MUST be preserved!
+        (Hint: shift while `records[j - 1][key_index] > cur_key`, NOT `>=`.)
+      - Do NOT use Python's built-in `.sort()` or `sorted()`.
+      - Must run in O(n) time on already-sorted or nearly-sorted inputs.
+
+    Examples:
+      data = [(85, "Ann"), (70, "Bob"), (85, "Cat"), (70, "Dan")]
+      sort_records_insertion(data, key_index=0)
+      # data is now: [(70, "Bob"), (70, "Dan"), (85, "Ann"), (85, "Cat")]
+
+    Target Time Complexity: O(n) best/nearly-sorted | O(n^2) worst | O(1) space
+    """
+    # TODO (Commit 5): Implement stable in-place Insertion Sort
     for i in range(1, len(records)):
         current = records[i]
-        cur_key = current[key_index]
+        key = current[key_index]
         j = i - 1
-        while j >= 0 and records[j][key_index] > cur_key:
+        while j >= 0 and records[j][key_index] > key:
             records[j + 1] = records[j]
             j -= 1
         records[j + 1] = current
+   
